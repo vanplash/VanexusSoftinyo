@@ -1,4 +1,4 @@
-﻿[Setup]
+[Setup]
 AppName=VANEXUS CLIENT
 AppVersion=1.0
 DefaultDirName={autopf}\VANEXUS

@@ -1,4 +1,4 @@
-﻿package com.vanexus.client;
+package com.vanexus.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;

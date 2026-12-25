@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -13,7 +13,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="..\assets\vanexus-client-1.21.11.jar" Link="assets\vanexus-client-1.21.11.jar" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\assets\vanexus-client-26.4.jar" Link="assets\vanexus-client-26.4.jar" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\assets\icon.ico" Link="assets\icon.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
