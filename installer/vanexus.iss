@@ -7,7 +7,6 @@ OutputDir=..\dist
 OutputBaseFilename=VANEXUS_Setup
 Compression=lzma
 SolidCompression=yes
-SetupIconFile=..\assets\icon.ico
 
 [Files]
 Source: "..\dist\VANEXUS_CLIENT.exe"; DestDir: "{app}"; Flags: ignoreversion
