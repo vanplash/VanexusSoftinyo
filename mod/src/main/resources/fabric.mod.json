@@ -1,0 +1,17 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "vanexus",
+  "version": "",
+  "name": "Vanexus Client",
+  "description": "Vanexus Client",
+  "authors": ["Rocket Way"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.vanexus.client.VanexusClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~26.4",
+    "fabric-api": "*"
+  }
+}

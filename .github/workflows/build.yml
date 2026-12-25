@@ -1,0 +1,97 @@
+﻿name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fabric-mod-1_21_11:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mod-1.21.11
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vanexus-mod-1.21.11
+          path: mod-1.21.11/build/libs/vanexus-client-*.jar
+
+  fabric-mod-26_4:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          check-latest: true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vanexus-mod-26.4
+          path: mod/build/libs/vanexus-client-*.jar
+
+  launcher-exe:
+    needs: [fabric-mod-1_21_11, fabric-mod-26_4]
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: vanexus-mod-1.21.11
+          path: modjar-1.21.11
+      - uses: actions/download-artifact@v4
+        with:
+          name: vanexus-mod-26.4
+          path: modjar-26.4
+      - name: Bundle jars
+        shell: pwsh
+        run: |
+          Copy-Item (Get-ChildItem modjar-1.21.11\*.jar | Where-Object { $_.Name -notlike '*sources*' } | Select-Object -First 1).FullName assets\vanexus-client-1.21.11.jar
+          Copy-Item (Get-ChildItem modjar-26.4\*.jar | Where-Object { $_.Name -notlike '*sources*' } | Select-Object -First 1).FullName assets\vanexus-client-26.4.jar
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet publish launcher/VanexusLauncher.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true -o dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VANEXUS_CLIENT-exe
+          path: dist/VANEXUS_CLIENT.exe
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+          }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\vanexus.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VANEXUS_Setup
+          path: dist/VANEXUS_Setup.exe
+      - name: Publish latest
+        shell: pwsh
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>$null
+          gh release create latest dist/VANEXUS_Setup.exe dist/VANEXUS_CLIENT.exe `
+            --title "VANEXUS CLIENT (latest build)" `
+            --notes "Автоматична збірка з коміту ${{ github.sha }}."

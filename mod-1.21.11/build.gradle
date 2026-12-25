@@ -1,0 +1,33 @@
+﻿plugins {
+    id 'fabric-loom' version '1.7-SNAPSHOT'
+    id 'maven-publish'
+}
+
+version = '1.0.0'
+group = 'com.vanexus'
+
+base {
+    archivesName = 'vanexus-client'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:"
+    mappings "net.fabricmc:yarn::v2"
+    modImplementation "net.fabricmc:fabric-loader:"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
