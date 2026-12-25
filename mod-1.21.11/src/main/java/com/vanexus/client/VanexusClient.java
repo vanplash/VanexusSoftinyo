@@ -13,12 +13,17 @@ public class VanexusClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.vanexus.menu", InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_RIGHT_SHIFT, "category.vanexus"));
+            "key.vanexus.menu",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_RIGHT_SHIFT,
+            KeyBinding.Category.MISC
+        ));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
-                if (client.currentScreen == null)
+                if (client.currentScreen == null) {
                     client.setScreen(new VanexusMenuScreen());
+                }
             }
         });
     }

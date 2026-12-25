@@ -2,12 +2,13 @@ package com.vanexus.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import java.util.List;
 
 public class VanexusMenuScreen extends Screen {
-    private static final Identifier LOGO = new Identifier("vanexus", "textures/logo.png");
+    private static final Identifier LOGO = Identifier.of("vanexus", "textures/logo.png");
 
     private static final int PANEL     = 0xCC12121A;
     private static final int PANEL_HDR = 0xCC1A1A24;
@@ -38,8 +39,8 @@ public class VanexusMenuScreen extends Screen {
         int margin = 12, topBar = 34, bottomBar = 40;
         ctx.drawTextWithShadow(this.textRenderer, "TOP 228", margin + 8, 12, ACCENT);
         ctx.drawTextWithShadow(this.textRenderer, "SOLO  /  1 ON", margin + 130, 12, TEXT);
-        ctx.drawTextWithShadow(this.textRenderer, "ЛКМ  Вкл / викл", W - 320, 12, TEXT_DIM);
-        ctx.drawTextWithShadow(this.textRenderer, "ПКМ  Налаштування", W - 170, 12, TEXT_DIM);
+        ctx.drawTextWithShadow(this.textRenderer, "LMB  On / off", W - 320, 12, TEXT_DIM);
+        ctx.drawTextWithShadow(this.textRenderer, "RMB  Settings", W - 170, 12, TEXT_DIM);
 
         int gap = 6, previewW = 150, colW = 170;
         int panelH = H - topBar - bottomBar - 16, py = topBar;
@@ -50,8 +51,8 @@ public class VanexusMenuScreen extends Screen {
         int lx = margin + (previewW - logoSize) / 2;
         int ly = py + 46;
         ctx.fill(lx - 6, ly - 6, lx + logoSize + 6, ly + logoSize + 6, 0x33FFFFFF);
-        ctx.drawBorder(lx - 6, ly - 6, logoSize + 12, logoSize + 12, ACCENT);
-        ctx.drawTexture(LOGO, lx, ly, 0, 0, logoSize, logoSize, logoSize, logoSize);
+        drawBox(ctx, lx - 6, ly - 6, logoSize + 12, logoSize + 12, ACCENT);
+        ctx.drawTexture(RenderLayer::getGuiTextured, LOGO, lx, ly, 0, 0, logoSize, logoSize, logoSize, logoSize);
         ctx.drawCenteredTextWithShadow(this.textRenderer, "Vanexus", margin + previewW / 2, py + panelH - 28, ACCENT);
 
         int x = margin + previewW + gap;
@@ -63,15 +64,15 @@ public class VanexusMenuScreen extends Screen {
         // нижняя панель
         int by = H - bottomBar + 4;
         ctx.fill(margin, by, margin + 190, by + 28, PANEL);
-        ctx.drawBorder(margin, by, 190, 28, 0x33FFFFFF);
-        ctx.drawTextWithShadow(this.textRenderer, "Поиск...", margin + 10, by + 9, TEXT_DIM);
+        drawBox(ctx, margin, by, 190, 28, 0x33FFFFFF);
+        ctx.drawTextWithShadow(this.textRenderer, "Search...", margin + 10, by + 9, TEXT_DIM);
 
         int[] palette = {0xFFFF4D4D,0xFFFF8A3D,0xFFFFE14D,0xFF4DFF7A,0xFF3DE0FF,0xFF3D7BFF,0xFFB44DFF,0xFFFFFFFF};
         int px = margin + 210;
         for (int c : palette) { ctx.fill(px, by + 6, px + 16, by + 22, c); px += 20; }
 
         ctx.fill(px + 6, by, px + 120, by + 28, PANEL);
-        ctx.drawBorder(px + 6, by, 114, 28, ACCENT);
+        drawBox(ctx, px + 6, by, 114, 28, ACCENT);
         ctx.drawTextWithShadow(this.textRenderer, "#FF8A3D", px + 16, by + 9, ACCENT);
 
         ctx.fill(W - 140, by, W - 78, by + 28, PANEL);
@@ -99,6 +100,13 @@ public class VanexusMenuScreen extends Screen {
             iy += 26;
         }
         return x + w;
+    }
+
+    private void drawBox(DrawContext ctx, int x, int y, int w, int h, int color) {
+        ctx.fill(x, y, x + w, y + 1, color);
+        ctx.fill(x, y + h - 1, x + w, y + h, color);
+        ctx.fill(x, y, x + 1, y + h, color);
+        ctx.fill(x + w - 1, y, x + w, y + h, color);
     }
 
     @Override public boolean shouldPause() { return false; }
