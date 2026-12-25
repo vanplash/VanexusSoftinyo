@@ -74,29 +74,28 @@ class MainForm : Form
         return c.FirstOrDefault(Directory.Exists);
     }
 
-    private static string? DetectVersion(string mcDir)
-    {
-        var versions = Path.Combine(mcDir, "versions");
-        if (!Directory.Exists(versions)) return null;
-        var names = Directory.GetDirectories(versions).Select(Path.GetFileName).Where(n=>n!=null).Cast<string>().OrderBy(n=>n).ToList();
-        if (names.Any(n => n.StartsWith("1.21.11"))) return "1.21.11";
-        if (names.Any(n => n.StartsWith("26.4"))) return "26.4";
-        return names.LastOrDefault();
-    }
-
-    private static string GetJarPath(string version)
+    private static string GetJarPath()
     {
         var baseDir = AppContext.BaseDirectory;
-        var name = version == "1.21.11" ? "vanexus-client-1.21.11.jar" : "vanexus-client-26.4.jar";
-        return Path.Combine(baseDir, "assets", name);
+        var p = Path.Combine(baseDir, "assets", "vanexus-client-1.21.11.jar");
+        if (File.Exists(p)) return p;
+
+        // fallback: рядом с exe (если запущен из Downloads)
+        p = Path.Combine(baseDir, "vanexus-client-1.21.11.jar");
+        if (File.Exists(p)) return p;
+
+        return Path.Combine(baseDir, "assets", "vanexus-client-1.21.11.jar");
     }
 
-    private static string InstallMod(string mcDir, string version)
+    private static string InstallMod(string mcDir)
     {
-        var src = GetJarPath(version);
+        var src = GetJarPath();
+        if (!File.Exists(src))
+            throw new FileNotFoundException($"Не найден jar мода: {src}");
+
         var mods = Path.Combine(mcDir, "mods");
         Directory.CreateDirectory(mods);
-        var dst = Path.Combine(mods, Path.GetFileName(src));
+        var dst = Path.Combine(mods, "vanexus-client-1.21.11.jar");
         File.Copy(src, dst, overwrite: true);
         return dst;
     }
@@ -115,27 +114,38 @@ class MainForm : Form
 
     private void DoInstall()
     {
-        _mcDir ??= FindMinecraftDir();
-        if (_mcDir == null) {
-            using var dlg = new FolderBrowserDialog { Description = "Выберите папку .minecraft" };
-            if (dlg.ShowDialog() != DialogResult.OK) return;
-            _mcDir = dlg.SelectedPath;
+        try
+        {
+            _mcDir ??= FindMinecraftDir();
+            if (_mcDir == null)
+            {
+                using var dlg = new FolderBrowserDialog { Description = "Выберите папку .minecraft" };
+                if (dlg.ShowDialog() != DialogResult.OK) return;
+                _mcDir = dlg.SelectedPath;
+            }
+            var dst = InstallMod(_mcDir);
+            _status.Text = $"Установлено: {Path.GetFileName(dst)}";
+            MessageBox.Show($"Мод установлен:\n{dst}");
         }
-        var ver = DetectVersion(_mcDir);
-        if (ver == null) { MessageBox.Show("Не найдена версия Minecraft"); return; }
-        var dst = InstallMod(_mcDir, ver);
-        _status.Text = $"Установлено: {Path.GetFileName(dst)} -> {ver}";
-        MessageBox.Show($"Мод установлен для {ver}\n{dst}");
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Ошибка установки");
+        }
     }
 
     private void DoLaunch()
     {
-        _mcDir ??= FindMinecraftDir();
-        if (_mcDir == null) { MessageBox.Show(".minecraft не найден"); return; }
-        var ver = DetectVersion(_mcDir);
-        if (ver == null) { MessageBox.Show("Версия не найдена"); return; }
-        InstallMod(_mcDir, ver);
-        if (LaunchMinecraft()) _status.Text = "Лаунчер Minecraft запущен";
-        else MessageBox.Show("Minecraft Launcher не найден — запустите вручную");
+        try
+        {
+            _mcDir ??= FindMinecraftDir();
+            if (_mcDir == null) { MessageBox.Show(".minecraft не найден"); return; }
+            InstallMod(_mcDir);
+            if (LaunchMinecraft()) _status.Text = "Лаунчер Minecraft запущен";
+            else MessageBox.Show("Minecraft Launcher не найден — запустите вручную");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Ошибка запуска");
+        }
     }
 }
