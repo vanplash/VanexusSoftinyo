@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.9-SNAPSHOT'
+    id 'fabric-loom' version '1.10-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -15,10 +15,10 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:\"
-    mappings "net.fabricmc:yarn:\:v2"
-    modImplementation "net.fabricmc:fabric-loader:\"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:\"
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 }
 
 processResources {
