@@ -2,7 +2,6 @@ package com.vanexus.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import java.util.List;
@@ -15,6 +14,7 @@ public class VanexusMenuScreen extends Screen {
     private static final int ACCENT    = 0xFFFF8A3D;
     private static final int TEXT      = 0xFFE6E6F0;
     private static final int TEXT_DIM  = 0xFF8A8A9A;
+    private static final int PURPLE    = 0xFF7B3FE4;
 
     private static final List<String> COMBAT = List.of(
         "KillAura","Reach","AutoClicker","SmoothAim","SuperKnockback",
@@ -45,14 +45,14 @@ public class VanexusMenuScreen extends Screen {
         int gap = 6, previewW = 150, colW = 170;
         int panelH = H - topBar - bottomBar - 16, py = topBar;
 
-        // PREVIEW с логотипом
+        // PREVIEW: фиолетовый логотип-заглушка (V) в рамке
         drawPanel(ctx, margin, py, previewW, panelH, "PREVIEW");
         int logoSize = 96;
         int lx = margin + (previewW - logoSize) / 2;
         int ly = py + 46;
-        ctx.fill(lx - 6, ly - 6, lx + logoSize + 6, ly + logoSize + 6, 0x33FFFFFF);
         drawBox(ctx, lx - 6, ly - 6, logoSize + 12, logoSize + 12, ACCENT);
-        ctx.drawTexture(RenderLayer::getGuiTextured, LOGO, lx, ly, 0, 0, logoSize, logoSize, logoSize, logoSize);
+        ctx.fill(lx, ly, lx + logoSize, ly + logoSize, PURPLE);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "V", lx + logoSize / 2, ly + logoSize / 2 - 8, 0xFFFFFFFF);
         ctx.drawCenteredTextWithShadow(this.textRenderer, "Vanexus", margin + previewW / 2, py + panelH - 28, ACCENT);
 
         int x = margin + previewW + gap;
